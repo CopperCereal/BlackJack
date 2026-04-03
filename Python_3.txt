@@ -1,0 +1,168 @@
+challenge = 0
+giving = 0
+doubledown = 0
+import random
+def noneg (money, bet):
+    if money < bet:
+        print("Oh, you're out of money")
+        money = 0
+        return 0
+    return money    
+def check_blackjack (player_total, money, bet):
+    if player_total == 21:
+        print("Blackjack! You win!")
+        money += int(1.5 * bet)
+        return money
+        print("You now have", money, "money")
+    return money
+def calculate_playertotal(player_total, aces):
+    # reduce total by 10 for each ace if we're busting
+    while player_total > 21 and aces > 0:
+        player_total -= 10  # count this ace as 1 instead of 11
+        aces -= 1
+    return player_total, aces
+def calculate_dealertotal(dealer_total, dealer_aces):
+    while dealer_total > 21 and dealer_aces > 0:
+        dealer_total -= 10  # count this ace as 1 instead of 11
+        dealer_aces -= 1
+    return dealer_total, dealer_aces
+def draw_card():
+        return random.choices(items, weights=weights)[0]
+def check_bust(player_total, money, bet):
+    if player_total > 21:
+        print("YOU BUSTED! You lose.")
+        money = noneg (money, bet)
+        money = money - bet
+        return money
+    return money
+def check_vs(player_total, dealer_total, money, bet):
+    print("Your total is", player_total)
+    print("Dealer total is", dealer_total)
+    if player_total > dealer_total:
+        print("You win!")
+        money += bet
+        return money
+    elif player_total == dealer_total:
+        print("Push (tie).")
+        return money
+    elif dealer_total > 21 and player_total <= 21:
+        print("Dealer has busted, you win")
+        money += bet
+        return money
+    else:
+        print("You lose!")
+        money = noneg(money, bet)
+        money = money-bet
+        money = noneg(money, bet)
+        return money
+def dealer_turn(dealer_total, dealer_aces, dealer_cards):
+    dealer_total, dealer_aces = calculate_dealertotal(dealer_total, dealer_aces)
+    while dealer_total < 17 or dealer_aces >= 1:
+        dealer_total, dealer_aces = calculate_dealertotal(dealer_total, dealer_aces)
+        dealer_total += draw_card()
+        dealer_total, dealer_aces = calculate_dealertotal(dealer_total, dealer_aces)
+        print("Dealers total is now", dealer_total, "They have", dealer_aces, "aces")
+    return dealer_total
+money = 100
+while money > 0:
+    if money >= 1000 and challenge == 1:
+         items = ["heads", "tails"]
+         weights = [0.5] *2
+         hoke = input("heads or tails: ")
+         joke = random.choices(items, weights=weights)[0]
+         if hoke == joke:
+             print("YOU GOT IT RIGHT, HERES 1 MILLION DOLLARS, YOU WIIIIIN")
+             money += 1000000
+             challenge = 2        
+         elif hoke != joke:
+            print("Oof, you lost, i'm stealing your money")
+            money = 0
+            challenge = 2
+    if money >= 500 and giving == 0:
+        print("From bob: dang bro, can i have some money??")
+        give = int(input("How much will you give? you better not give 0..."))
+        if give == 0:
+            print("You've been robbed by bob since you were a meanie, he took a LOT, i'll let you see how much he took")
+            money = money - 1
+            giving = 1 
+        elif give > 0 and give < 100:
+            print("Bob: wow, thank you kind person. Here's my cheesburger. oh also, if you reach one thousand, i have something for you:)")
+            print("heres your money back, just testing you")
+            challenge = 1
+            giving = 1 
+        elif give >= 100 and give != money:
+            print("WOW, THANK YOU. Bob ran off screaming. he gambled it all way")
+            giving = 1 
+        elif give == money:
+            money = money * 100000000000000000000000000
+            print("ALL OF IT????? YOU'RE SO COOOL, HERES SOME MCDONALDS and something else...")   
+            giving = 1 
+    doubledown = 0
+    print("\n New Hand ")
+    bet = int(input(f"You have {money}. Place your bet: "))
+    if bet > money:
+        print("You're bet is too high")
+        continue
+    # (deal cards + play hand here)
+    items = [11, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    weights = [0.07]*9 + [0.28]
+# Initial deal
+    player_cards = [draw_card(), draw_card()]
+    player_total = sum(player_cards)
+    dealer_cards = [draw_card()]
+    dealer_total = sum(dealer_cards)
+    aces = player_cards.count(11)
+    dealer_aces = dealer_cards.count(11)
+    if player_cards.count(11) > 0:
+        print("Your total is:", player_total, "You have", aces, "aces")
+    elif player_cards.count(11) == 0:
+        print("Your total is:", player_total)
+    if dealer_cards.count(11) > 0:
+        print("Dealer shows:", dealer_total, "They have", dealer_aces, "aces")
+    elif dealer_cards.count(11) == 0:
+        print("Dealer shows:", dealer_total)#face-up
+# Blackjack check
+    if player_total == 21:
+        print("Blackjack! You win!")
+        money += int(1.5 * bet)
+    else:
+        while True:
+            choice = int(input("1 = hit, 2 = stay, 3 = double down: "))
+            if doubledown == 9:
+                choice = 2
+                print("Oh, looks like you doubled down meaning you have to stay")
+            if choice == 1:
+                player_total += draw_card()
+                money = check_blackjack (player_total, money, bet)
+                player_total, aces = calculate_playertotal(player_total, aces)
+                money = check_blackjack (player_total, money, bet)
+                if player_total == 21:
+                    break
+                print("New total:", player_total, "You have", aces, "aces")
+                money = check_bust(player_total, money, bet)
+                if player_total >21:
+                    break
+            elif choice == 3:
+                bet = bet * 2
+                player_total += draw_card()
+                money = check_blackjack (player_total, money, bet)
+                if player_total == 21:
+                    break
+                player_total, aces = calculate_playertotal(player_total, aces)
+                print("New total:", player_total, "You have", aces, "aces")
+                money = check_bust(player_total, money, bet)
+                if player_total > 21:
+                    break
+                doubledown = 9
+            else:
+                print("Dealer's turn...")
+                dealer_total, dealer_aces = calculate_dealertotal(dealer_total, dealer_aces)
+                dealer_total = dealer_turn(dealer_total, dealer_aces, dealer_cards)
+                dealer_total, dealer_aces = calculate_dealertotal(dealer_total, dealer_aces)
+                money = check_vs(player_total, dealer_total, money, bet)
+                break
+    print("You now have:", money)
+    again = input("Play again? (y/n): ").lower()
+    if again != "y":
+        print("You have left with", money)
+        print("Byeeee")
